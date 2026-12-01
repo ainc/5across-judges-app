@@ -5,10 +5,11 @@ import { createPortal } from "react-dom";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { FormDialog } from "@/components/FormDialog";
 import { formatWeightedTotal } from "@/lib/judging-format";
-import { formatScoreValue, formatTimestamp, useJudgingSession } from "@/hooks/useJudgingSession";
+import { useJudgingSession } from "@/hooks/useJudgingSession";
 import CancelIcon from '@mui/icons-material/Cancel';
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import Tooltip from "@mui/material/Tooltip";
 import { AppHeader } from "./admin/AppHeader";
 import { AppSelect } from "@/components/AppSelect";
@@ -300,13 +301,9 @@ export function JudgingPage({ lockedJudgeId, showAdminLink = false }: JudgingPag
     toasts,
     pendingConfirm,
     setPendingConfirm,
-    changeLog,
-    changeLogOpen,
-    setChangeLogOpen,
     selectedJudge,
     totals,
     missingCellKeys,
-    hasChangeLog,
     canUndo,
     saveStatusForCompany,
     updateScore,
@@ -436,8 +433,14 @@ export function JudgingPage({ lockedJudgeId, showAdminLink = false }: JudgingPag
   const selectedCompany = data.companies.find((company) => company.id === selectedId);
   const saveStatusLabel = saveStatusForCompany(selectedId);
 
+  const canResetScores =
+    !isSubmitting &&
+    !isLoadingScores &&
+    canEditScores &&
+    data.categories.some((category) => typeof scores[`${selectedId}:${category.id}`] === "number");
+
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
+    <div className="relative flex h-dvh flex-col overflow-hidden">
       <AppHeader showAdminLink={isAdmin} judgeName={isAdmin ? undefined : selectedJudge?.name} className="mb-6 shrink-0" />
       <main className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-6 pb-3">
 
@@ -620,24 +623,6 @@ export function JudgingPage({ lockedJudgeId, showAdminLink = false }: JudgingPag
         >
           Submit Company Scores
         </button>
-        <div className="mt-2 flex w-full items-baseline justify-between text-sm">
-          <button type="button" onClick={() => setChangeLogOpen(true)} className="text-foreground underline">
-            Change History
-          </button>
-          <button
-            type="button"
-            disabled={
-              isSubmitting ||
-              isLoadingScores ||
-              !canEditScores ||
-              !data.categories.some((category) => typeof scores[`${selectedId}:${category.id}`] === "number")
-            }
-            onClick={() => setResetCompanyId(selectedId)}
-            className="underline disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Reset Scores
-          </button>
-        </div>
         <div className="mt-4 flex w-full items-stretch gap-2">
           {data.companies.map((company, index) => {
             const selected = company.id === selectedId;
@@ -706,44 +691,6 @@ export function JudgingPage({ lockedJudgeId, showAdminLink = false }: JudgingPag
             </li>
           ))}
         </ul>
-      </FormDialog>
-      <FormDialog
-        open={changeLogOpen}
-        title="Change History Log"
-        onClose={() => setChangeLogOpen(false)}
-        panelClassName="max-h-[90vh] max-w-2xl overflow-y-auto"
-      >
-        <p className="text-sm text-muted">Unsaved edits of <strong>{selectedJudge?.name}'s</strong> most recent saved draft or final submission.</p>
-        {!hasChangeLog ? (
-          <p className="text-sm text-muted">No unsaved changes.</p>
-        ) : (
-          <>
-            {data.judges.map((judge) => {
-              const changes = changeLog[judge.id];
-              if (!changes?.length) return null;
-              return (
-                <div key={judge.id} className="space-y-1">
-                  <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
-                    {changes.map((change) => {
-                      const companyName =
-                        data.companies.find((company) => company.id === change.companyId)?.name ?? change.companyId;
-                      const categoryName =
-                        data.categories.find((category) => category.id === change.categoryId)?.name ??
-                        change.categoryId;
-                      return (
-                        <li key={`${change.companyId}:${change.categoryId}`}>
-                          <strong>{companyName}</strong> · {categoryName}: <strong>{formatScoreValue(change.from)} → {formatScoreValue(change.to)}</strong>
-                          <br /><i>{change.changedAt ? `${formatTimestamp(change.changedAt)}` : ""} · <span className="text-sm font-medium not-italic">Changed By: <strong>{isAdmin ? "Admin" : judge.name}</strong></span></i>
-                          <hr />
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              );
-            })}
-          </>
-        )}
       </FormDialog>
       <ConfirmDialog
         open={resetCompanyId !== null}
@@ -829,6 +776,22 @@ export function JudgingPage({ lockedJudgeId, showAdminLink = false }: JudgingPag
           )
         : null}
       </main>
+      <span
+        className={`group absolute bottom-3 right-6 z-20 inline-flex ${canResetScores ? "" : "cursor-not-allowed"}`}
+      >
+        <button
+          type="button"
+          aria-label="Reset Scores"
+          disabled={!canResetScores}
+          onClick={() => setResetCompanyId(selectedId)}
+          className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-foreground disabled:pointer-events-none disabled:opacity-40"
+        >
+          <RestartAltIcon sx={{ fontSize: 18 }} />
+          <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded bg-[#111827] px-2 py-1 text-xs font-normal text-white opacity-0 group-hover:opacity-100">
+            Reset Scores
+          </span>
+        </button>
+      </span>
     </div>
   );
 }

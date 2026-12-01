@@ -4,7 +4,7 @@ Web app for Awesome Inc’s **5 Across** pitch competitions. Judges score compan
 
 Built for a live event night: fast scoring, draft saves, per-company submissions, weighted totals, live rankings, and past competition look-up.
 
-Website will be configured for judges by Awesome Inc prior to event, ask Kyle for login info.
+Website will be configured for judges by Awesome Inc prior to event. Ask Kyle for login info.
 
 ---
 
@@ -109,7 +109,7 @@ prisma/
    - **Company submit** (`isFinal: true` plus `companyId`): every category for that company is required. Scores must be **1–5 in half-point steps** (`1`, `1.5`, … `5`). That company’s working scores are copied onto `publishedScore`. Other companies on the same request stay drafts. A company can be edited and submitted again.
    - **Notes:** optional text per company × category (`JudgeNote`). Notes can save on their own (`notesOnly`).
 4. Per-company weighted total: `sum(score × weight/100)`, then rounded to **2 decimals** (`roundToHundredth`). Cell values display with **1 decimal**. Input rounding to the nearest half point is `roundScore` in `src/lib/scoring.ts`.
-5. Company score on results: average of judges who have a **published** score for that company (not merely a saved draft). Winner = highest average. Pitch order follows company creation order.
+5. Company score on results: average of judges who have a **published** score for that company (not merely a saved draft). Highest score = highest average. Pitch order follows company creation order.
 
 Judges are locked to their own `judgeId`. Admins can switch between judges on `/`. The scoring screen also has a scoring guide, previous/next company, Tab-down through a column, reset scores for the open company (notes stay), and a unicorn marker for companies that judge has submitted.
 
@@ -160,7 +160,7 @@ Gates (all of these matter):
 2. `requireAuth` / `requireAdmin` / `requireScorer` inside route handlers
 3. Page-level redirects (e.g. non-admins hitting `/admin`)
 
-**Judge linking:** a judge login is a `User` row whose `username` matches `Judge.username` on the active competition. There is no `judgeCode`. Seeded logins are `judge1` / `judge2` / `judge3`. Adding or renaming a judge in admin creates or moves that `User` (`src/lib/judge-logins.ts`). New logins reuse the shared judge password hash (or `JUDGE_PASSWORD` if no judge user exists yet). A username already used by an admin cannot be given to a judge. Removing a judge drops the login when no remaining `Judge` row still uses that username, and stores the person on `PreviousJudge` so they can be added again.
+**Judge linking:** a judge login is a `User` row whose `username` matches `Judge.username` on the active competition. Seeded logins are `judge1` / `judge2` / `judge3`. Adding or renaming a judge in admin creates or moves that `User` (`src/lib/judge-logins.ts`). New logins reuse the shared judge password hash (or `JUDGE_PASSWORD` if no judge user exists yet). A username already used by an admin cannot be given to a judge. Removing a judge drops the login when no remaining `Judge` row still uses that username, and stores the person on `PreviousJudge` so they can be added again.
 
 Sign out asks for confirmation, then `POST /api/sign-out`.
 
