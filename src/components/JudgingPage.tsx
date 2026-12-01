@@ -154,13 +154,17 @@ function ScoreInput({
         onKeyDown={onKeyDown}
       />
       {isMissing ? (
-        <Tooltip title="Fill in score (1-5) before submitting company scores." arrow>
+        <Tooltip
+          title="Fill in score (1-5) before submitting company scores."
+          arrow
+          slotProps={{ tooltip: { sx: { fontSize: 15, lineHeight: 1.4 } } }}
+        >
           <button
             type="button"
             aria-label="Fill in score (1-5) before submitting company scores."
-            className="absolute top-0.5 right-0.5 z-10 inline-flex h-4 w-4 items-center justify-center rounded-full text-muted hover:text-foreground"
+            className="absolute top-0.5 right-0.5 z-10 inline-flex h-6 w-6 items-center justify-center rounded-full text-muted hover:text-foreground"
           >
-            <InfoOutlinedIcon sx={{ fontSize: 16 }} />
+            <InfoOutlinedIcon sx={{ fontSize: 20 }} />
           </button>
         </Tooltip>
       ) : null}
