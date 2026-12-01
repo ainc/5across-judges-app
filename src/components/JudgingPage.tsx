@@ -543,13 +543,17 @@ export function JudgingPage({ lockedJudgeId, showAdminLink = false }: JudgingPag
                   <span className="inline-flex items-center gap-1">
                     {category.name}
                     {category.description?.trim() ? (
-                      <Tooltip title={category.description} arrow>
+                      <Tooltip
+                        title={category.description}
+                        arrow
+                        slotProps={{ tooltip: { sx: { fontSize: 15, lineHeight: 1.4 } } }}
+                      >
                         <button
                           type="button"
                           aria-label={`Full description: ${category.description}`}
-                          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-muted hover:text-foreground"
+                          className="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted hover:text-foreground"
                         >
-                          <InfoOutlinedIcon sx={{ fontSize: 16 }} />
+                          <InfoOutlinedIcon sx={{ fontSize: 20 }} />
                         </button>
                       </Tooltip>
                     ) : null}
