@@ -259,6 +259,7 @@ export function JudgingPage({ lockedJudgeId, showAdminLink = false }: JudgingPag
   const centerUnicornRef = useRef<HTMLImageElement>(null);
   const [selectedCompanyId, setSelectedCompanyId] = useState("");
   const [scoringGuideOpen, setScoringGuideOpen] = useState(false);
+  const [resetCompanyId, setResetCompanyId] = useState<string | null>(null);
   const scoreTableRef = useRef<HTMLDivElement>(null);
   const slotRefs = useRef(new Map<string, HTMLDivElement>());
 
@@ -627,7 +628,7 @@ export function JudgingPage({ lockedJudgeId, showAdminLink = false }: JudgingPag
               !canEditScores ||
               !data.categories.some((category) => typeof scores[`${selectedId}:${category.id}`] === "number")
             }
-            onClick={() => resetCompanyScores(selectedId)}
+            onClick={() => setResetCompanyId(selectedId)}
             className="underline disabled:cursor-not-allowed disabled:opacity-50"
           >
             Reset Scores
@@ -740,6 +741,29 @@ export function JudgingPage({ lockedJudgeId, showAdminLink = false }: JudgingPag
           </>
         )}
       </FormDialog>
+      <ConfirmDialog
+        open={resetCompanyId !== null}
+        title="Reset Scores?"
+        titleId="reset-scores-dialog-title"
+        message={(() => {
+          const company = data.companies.find((item) => item.id === resetCompanyId);
+          const pitch = company ? data.companies.findIndex((item) => item.id === company.id) + 1 : 0;
+          const label = company ? `Pitch ${pitch} - ${company.name}` : "this company";
+          return (
+            <>
+              {`Clear all scores for ${label}.`}
+              {"\n"}
+              <span className="text-xs">Notes are left as they are. Use Undo to restore the previous scores.</span>
+            </>
+          );
+        })()}
+        confirmLabel="Reset"
+        onConfirm={() => {
+          if (resetCompanyId) resetCompanyScores(resetCompanyId);
+          setResetCompanyId(null);
+        }}
+        onCancel={() => setResetCompanyId(null)}
+      />
       <ConfirmDialog
         open={pendingConfirm?.type === "submit-company"}
         title="Submit Company Scores?"

@@ -18,6 +18,7 @@ import type {
 export { formatScoreValue, formatTimestamp };
 
 const AUTOSAVE_DELAY_MS = 700;
+const MISSING_HIGHLIGHT_MS = 3000;
 
 function mergeMissingCells(
   prev: Array<{ companyId: string; categoryId: string }>,
@@ -170,6 +171,34 @@ export function useJudgingSession(options?: UseJudgingSessionOptions) {
     const interval = window.setInterval(() => setNowMs(Date.now()), 30_000);
     return () => window.clearInterval(interval);
   }, []);
+
+  const scheduleMissingClear = useCallback((companyId: string, categoryId: string) => {
+    const key = `${companyId}:${categoryId}`;
+    const existing = missingClearTimersRef.current[key];
+    if (existing) window.clearTimeout(existing);
+    missingClearTimersRef.current[key] = window.setTimeout(() => {
+      delete missingClearTimersRef.current[key];
+      setMissingCells((prev) =>
+        prev.filter((cell) => !(cell.companyId === companyId && cell.categoryId === categoryId)),
+      );
+    }, MISSING_HIGHLIGHT_MS);
+  }, []);
+
+  const showMissingCells = useCallback(
+    (cells: Array<{ companyId: string; categoryId: string }>, companyId?: string) => {
+      if (companyId) {
+        const prefix = `${companyId}:`;
+        for (const [key, id] of Object.entries(missingClearTimersRef.current)) {
+          if (!key.startsWith(prefix)) continue;
+          window.clearTimeout(id);
+          delete missingClearTimersRef.current[key];
+        }
+      }
+      setMissingCells((prev) => mergeMissingCells(prev, cells, companyId));
+      for (const cell of cells) scheduleMissingClear(cell.companyId, cell.categoryId);
+    },
+    [scheduleMissingClear],
+  );
 
   const cancelScheduledAutosave = useCallback(() => {
     if (saveTimerRef.current !== null) {
@@ -479,14 +508,7 @@ export function useJudgingSession(options?: UseJudgingSessionOptions) {
             return false;
           }
           if (response.status === 400 && Array.isArray(payload.missingCells)) {
-            if (companyId) {
-              for (const [key, id] of Object.entries(missingClearTimersRef.current)) {
-                if (!key.startsWith(`${companyId}:`)) continue;
-                window.clearTimeout(id);
-                delete missingClearTimersRef.current[key];
-              }
-            }
-            setMissingCells((prev) => mergeMissingCells(prev, payload.missingCells ?? [], companyId));
+            showMissingCells(payload.missingCells ?? [], companyId);
             showToast("All cells must be filled before submitting company scores.");
             return false;
           }
@@ -497,14 +519,7 @@ export function useJudgingSession(options?: UseJudgingSessionOptions) {
               entries.filter((entry) => entry.companyId === saveOptions.companyId),
             );
             if (apiMissing.length > 0) {
-              if (companyId) {
-                for (const [key, id] of Object.entries(missingClearTimersRef.current)) {
-                  if (!key.startsWith(`${companyId}:`)) continue;
-                  window.clearTimeout(id);
-                  delete missingClearTimersRef.current[key];
-                }
-              }
-              setMissingCells((prev) => mergeMissingCells(prev, apiMissing, companyId));
+              showMissingCells(apiMissing, companyId);
               showToast("All cells must be filled before submitting company scores.");
               return false;
             }
@@ -603,7 +618,7 @@ export function useJudgingSession(options?: UseJudgingSessionOptions) {
         }
       }
     },
-    [cancelScheduledAutosave, showToast],
+    [cancelScheduledAutosave, showMissingCells, showToast],
   );
 
   useEffect(() => {
@@ -797,16 +812,7 @@ export function useJudgingSession(options?: UseJudgingSessionOptions) {
             }
             return [...prev, { companyId, categoryId }];
           });
-          if (recordUndo) {
-            const existing = missingClearTimersRef.current[key];
-            if (existing) window.clearTimeout(existing);
-            missingClearTimersRef.current[key] = window.setTimeout(() => {
-              delete missingClearTimersRef.current[key];
-              setMissingCells((prev) =>
-                prev.filter((cell) => !(cell.companyId === companyId && cell.categoryId === categoryId)),
-              );
-            }, 3000);
-          }
+          scheduleMissingClear(companyId, categoryId);
         }
         return true;
       }
@@ -832,7 +838,7 @@ export function useJudgingSession(options?: UseJudgingSessionOptions) {
       );
       return true;
     },
-    [syncChangeLog],
+    [scheduleMissingClear, syncChangeLog],
   );
 
   function updateNote(companyId: string, categoryId: string, body: string) {
