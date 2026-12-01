@@ -56,7 +56,7 @@ export function AdminDashboard() {
   const leader = resultsPreview?.rankings.find((row) => row.rank === 1);
   const dashboardColumns = "minmax(0, 1fr) 20rem";
   const alignedColumns =
-    "max-content minmax(1.25rem, 0.5fr) 1rem minmax(1.25rem, 0.5fr) max-content";
+    "max-content minmax(1.25rem, 0.5fr) 1rem minmax(1.25rem, 0.5fr) 20rem";
 
   if (!isReady) return null;
 
@@ -93,13 +93,16 @@ export function AdminDashboard() {
             </div>
             {leader ? <div className="relative col-start-3" aria-hidden="true"><div className="absolute top-4 bottom-4 left-1/2 w-px -translate-x-1/2 bg-[#9ca3af]" /></div> : null}
             {leader ? (
-              <aside className="col-start-5 flex w-80 max-w-full flex-col justify-between py-4 pr-4 text-[#111827]">
-                <div>
+              <aside
+                className="col-span-2 col-start-4 flex min-w-0 flex-col items-start justify-between py-4 pl-4 pr-4 text-left text-[#111827]"
+                style={{ width: 0, minWidth: "100%" }}
+              >
+                <div className="max-w-80">
                   <p className="text-sm">Highest Score</p>
                   <p className="break-words text-2xl font-bold leading-tight">{leader.companyName}</p>
                   <p className="text-sm font-semibold leading-tight">Pitch {leader.pitch}</p>
                 </div>
-                <p className="text-8xl font-bold leading-none text-[#EC3641]">
+                <p className="text-left text-8xl font-bold leading-none text-[#EC3641]">
                   {formatWeightedTotal(leader.finalScore)}
                   <span className="text-4xl text-[#111827]">/5</span>
                 </p>
