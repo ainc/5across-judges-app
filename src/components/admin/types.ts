@@ -32,6 +32,22 @@ export type PendingPrompt =
 
 export type SectionModal = "judges" | "companies" | "categories" | null;
 
+export type ArchivedJudgeScore = {
+  judgeId: string;
+  judgeName: string;
+  categories: Record<string, number>;
+  judgeTotal: number | null;
+};
+
+export type ArchivedRanking = {
+  companyId: string;
+  companyName: string;
+  pitch: number;
+  finalScore: number;
+  judgeCount: number;
+  byJudge: ArchivedJudgeScore[];
+};
+
 export type ArchivedCompetitionDetails = {
   competition: {
     id: string;
@@ -41,10 +57,10 @@ export type ArchivedCompetitionDetails = {
     judgeMessage: string | null;
     resultsSummary: string | null;
   };
-  judges: Array<{ name: string; username: string }>;
-  companies: Array<{ name: string; presenter: string | null }>;
-  categories: Array<{ name: string; weight: number }>;
-  winner: string | null;
+  judges: Array<{ id: string; name: string }>;
+  companies: Array<{ name: string; pitch: number; presenter: string | null }>;
+  categories: Array<{ name: string; description: string; weight: number }>;
+  highestScores: Array<{ companyName: string; pitch: number; finalScore: number }>;
   finalSubmissionCount: number;
-  rankings: Array<{ rank: number; companyName: string; finalScore: number; judgeCount: number }>;
+  rankings: ArchivedRanking[];
 };

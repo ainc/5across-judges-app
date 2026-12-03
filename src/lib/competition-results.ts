@@ -107,6 +107,26 @@ export function winnerFromRankings(rankings: Array<{ companyName: string }>): st
   return rankings[0]?.companyName ?? null;
 }
 
+export type HighestScore = {
+  companyName: string;
+  pitch: number;
+  finalScore: number;
+};
+
+/** Companies tied for the top submitted total. Unscored companies are left out, so an empty archive stays TBD. */
+export function highestScoringCompanies(
+  rankings: Array<{ companyName: string; pitch: number; finalScore: number; judgeCount: number }>,
+): HighestScore[] {
+  const scored = rankings.filter((row) => row.judgeCount > 0);
+  if (scored.length === 0) return [];
+
+  const top = Math.max(...scored.map((row) => row.finalScore));
+  return scored
+    .filter((row) => row.finalScore === top)
+    .sort((a, b) => a.pitch - b.pitch)
+    .map(({ companyName, pitch, finalScore }) => ({ companyName, pitch, finalScore }));
+}
+
 export function normalizeEventDate(value: string): string | null {
   const trimmed = value.trim();
   const us = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { archivedCompetitionMatchesActive } from "@/lib/competition-snapshot";
 import { ensureJudgeLogins, JudgeLoginError } from "@/lib/judge-logins";
-import { buildRankings, countPublishedJudges, scoresFromFinalJudges, winnerFromRankings } from "@/lib/competition-results";
+import { buildRankings, countPublishedJudges, highestScoringCompanies, scoresFromFinalJudges } from "@/lib/competition-results";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-auth";
 
@@ -52,24 +52,28 @@ export async function GET(_request: Request, context: RouteContext) {
       resultsSummary: competition.resultsSummary,
     },
     judges: competition.judges.map((judge) => ({
+      id: judge.id,
       name: judge.name,
-      username: judge.username,
     })),
-    companies: competition.companies.map((company) => ({
+    companies: competition.companies.map((company, index) => ({
       name: company.name,
+      pitch: index + 1,
       presenter: company.presenter,
     })),
     categories: competition.categories.map((category) => ({
       name: category.name,
+      description: category.description,
       weight: category.weight,
     })),
-    winner: winnerFromRankings(rankings),
+    highestScores: highestScoringCompanies(rankings),
     finalSubmissionCount: countPublishedJudges(competition.scores),
-    rankings: rankings.map(({ rank, companyName, finalScore, judgeCount }) => ({
-      rank,
+    rankings: rankings.map(({ companyId, companyName, pitch, finalScore, judgeCount, byJudge }) => ({
+      companyId,
       companyName,
+      pitch,
       finalScore,
       judgeCount,
+      byJudge,
     })),
   });
 }
