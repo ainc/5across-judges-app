@@ -128,7 +128,6 @@ export function ResultsPodiums({
                   width: barWidth(row.finalScore, topScore),
                   height: "100%",
                   minHeight: 36,
-                  minWidth: "max-content",
                   borderRadius: 6,
                   transition: "width 0.8s cubic-bezier(0.22, 1, 0.36, 1)",
                 }}
@@ -148,7 +147,6 @@ export function ResultsPodiums({
                   transition: "background 180ms ease, color 180ms ease",
                   fontSize: 14,
                   fontWeight: 600,
-                  whiteSpace: "nowrap",
                 }}
               >
                 <span style={{ fontWeight: 800 }}>{row.companyName}</span>

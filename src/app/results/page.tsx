@@ -19,7 +19,7 @@ export default async function ResultsPage() {
   return (
     <>
       <AppHeader showAdminLink={isAdmin} judgeName={judgeName ?? undefined} className="mb-12" />
-      <main className="min-w-0 space-y-4 px-6 pb-6">
+      <main className="min-w-0 space-y-4 px-4 pb-6 lg:px-6">
         {data ? (
           <CurrentResults
             rankings={data.rankings}

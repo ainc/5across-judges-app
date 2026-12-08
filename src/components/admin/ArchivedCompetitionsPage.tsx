@@ -82,7 +82,7 @@ export function ArchivedCompetitionsPage() {
   return (
     <>
       <AppHeader showAdminLink={true} />
-      <main className="flex flex-col gap-10 px-6 pb-6">
+      <main className="flex flex-col gap-10 px-4 pb-6 lg:px-6">
         <section className="overflow-hidden rounded border p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <h2 className="text-left text-2xl font-bold leading-tight text-foreground">Archived Competitions</h2>

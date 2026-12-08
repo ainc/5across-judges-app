@@ -54,26 +54,25 @@ export function AdminDashboard() {
   } = useAdminDashboard();
 
   const leader = resultsPreview?.rankings.find((row) => row.rank === 1);
-  const dashboardColumns = "minmax(0, 1fr) 20rem";
-  const alignedColumns =
-    "max-content minmax(1.25rem, 0.5fr) 1rem minmax(1.25rem, 0.5fr) 20rem";
 
   if (!isReady) return null;
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden bg-background">
-      <AppHeader showAdminLink={true} className="mb-12 shrink-0" />
-      <main className="min-h-0 flex-1 overflow-hidden px-6 pb-6">
+    <div className="flex min-h-dvh flex-col bg-background lg:fixed lg:inset-0 lg:overflow-hidden">
+      <AppHeader showAdminLink={true} className="mb-4 shrink-0 lg:mb-12" />
+      <main className="min-h-0 flex-1 px-4 pb-6 lg:overflow-hidden lg:px-6">
         <div
-          className={leader ? "grid items-stretch gap-y-4" : "flex flex-col gap-4"}
-          style={leader ? { gridTemplateColumns: alignedColumns } : undefined}
+          className={
+            leader
+              ? "flex flex-col gap-4 lg:grid lg:items-stretch lg:gap-y-4 lg:grid-cols-[max-content_minmax(1.25rem,0.5fr)_1rem_minmax(1.25rem,0.5fr)_20rem]"
+              : "flex flex-col gap-4"
+          }
         >
         {data ? (
           <section
-            className={`grid items-stretch overflow-hidden rounded-xl bg-[#e5e7eb] ${leader ? "col-span-full grid-cols-subgrid" : ""}`}
-            style={leader ? undefined : { gridTemplateColumns: "minmax(0, 1fr)" }}
+            className={`flex flex-col gap-4 overflow-hidden rounded-xl bg-[#e5e7eb] lg:grid lg:items-stretch lg:gap-0 ${leader ? "lg:col-span-full lg:grid-cols-subgrid" : ""}`}
           >
-            <div className="col-start-1 min-w-0 py-4 pl-4">
+            <div className="min-w-0 px-4 py-4 lg:col-start-1 lg:pr-0">
               <h2 className="mb-3 text-left text-2xl font-bold leading-tight text-[#111827]">Submitted Scores</h2>
               <SubmissionStatusTable
                 judges={data.judges}
@@ -91,18 +90,17 @@ export function AdminDashboard() {
                 }
               />
             </div>
-            {leader ? <div className="relative col-start-3" aria-hidden="true"><div className="absolute top-4 bottom-4 left-1/2 w-px -translate-x-1/2 bg-[#9ca3af]" /></div> : null}
+            {leader ? <div className="relative hidden lg:col-start-3 lg:block" aria-hidden="true"><div className="absolute top-4 bottom-4 left-1/2 w-px -translate-x-1/2 bg-[#9ca3af]" /></div> : null}
             {leader ? (
               <aside
-                className="col-span-2 col-start-4 flex min-w-0 flex-col items-start justify-between py-4 pl-4 pr-4 text-left text-[#111827]"
-                style={{ width: 0, minWidth: "100%" }}
+                className="flex min-w-0 flex-col items-start justify-between px-4 pb-4 text-left text-[#111827] lg:col-span-2 lg:col-start-4 lg:w-0 lg:min-w-full lg:p-4"
               >
                 <div className="max-w-80">
                   <p className="text-sm">Highest Score</p>
                   <p className="break-words text-2xl font-bold leading-tight">{leader.companyName}</p>
                   <p className="text-sm font-semibold leading-tight">Pitch {leader.pitch}</p>
                 </div>
-                <p className="text-left text-8xl font-bold leading-none text-[#EC3641]">
+                <p className="text-left text-6xl font-bold leading-none text-[#EC3641] lg:text-8xl">
                   {formatWeightedTotal(leader.finalScore)}
                   <span className="text-4xl text-[#111827]">/5</span>
                 </p>
@@ -111,12 +109,14 @@ export function AdminDashboard() {
           </section>
         ) : null}
         <div
-          className={leader ? "col-span-full grid grid-cols-subgrid items-stretch" : "grid items-stretch"}
-          style={leader ? undefined : { gridTemplateColumns: dashboardColumns }}
+          className={
+            leader
+              ? "flex flex-col gap-4 lg:col-span-full lg:grid lg:grid-cols-subgrid lg:items-stretch lg:gap-0"
+              : "flex flex-col gap-4 lg:grid lg:items-stretch lg:gap-0 lg:grid-cols-[minmax(0,1fr)_20rem]"
+          }
         >
           <div
-            className={`order-2 flex min-w-0 flex-col ${leader ? "col-span-2 col-start-4" : ""}`}
-            style={leader ? { width: 0, minWidth: "100%" } : undefined}
+            className={`order-2 flex w-full min-w-0 flex-col ${leader ? "lg:col-span-2 lg:col-start-4 lg:w-0 lg:min-w-full" : ""}`}
           >
             <section className="flex flex-1 flex-col overflow-hidden rounded-xl border bg-transparent p-4">
               <h2 className="mb-3 text-left text-2xl font-bold leading-tight text-foreground">Settings</h2>
@@ -165,15 +165,14 @@ export function AdminDashboard() {
           </div>
 
           <div
-            className={`order-1 flex min-w-0 flex-col ${leader ? "col-span-2" : ""}`}
-            style={leader ? { width: 0, minWidth: "100%" } : undefined}
+            className={`order-1 flex w-full min-w-0 flex-col ${leader ? "lg:col-span-2 lg:w-0 lg:min-w-full" : ""}`}
           >
             <section className="flex flex-1 flex-col gap-3 overflow-hidden rounded-xl border bg-transparent p-4">
               <h2 className="text-left text-2xl font-bold leading-tight text-foreground">Competition Details</h2>
               {data ? (
                 <>
-                  <div className="grid grid-cols-3 gap-3">
-                    <label className="col-span-2 block min-w-0 text-sm">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <label className="block min-w-0 text-sm sm:col-span-2">
                       Competition Name
                       <input
                         className="section-field mt-1 w-full rounded border p-2"
@@ -181,7 +180,7 @@ export function AdminDashboard() {
                         onChange={(event) => updateCompetitionField("name", event.target.value)}
                       />
                     </label>
-                    <label className="col-span-1 block min-w-0 text-sm" htmlFor="competition-date">
+                    <label className="block min-w-0 text-sm" htmlFor="competition-date">
                     Competition Date
                     <input
                       id="competition-date"
@@ -242,7 +241,7 @@ export function AdminDashboard() {
                   {data ? "No final submissions yet." : "No live competition. Start a new competition to begin scoring."}
                 </p>
               )}
-              <div className="mt-auto flex items-center justify-between gap-3">
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
                 <div className="flex gap-4">
                   <button
                     type="button"

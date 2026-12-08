@@ -112,6 +112,7 @@ function ScoreInput({
   onValue,
   onBlur,
   onKeyDown,
+  inputClassName = "",
 }: {
   value: number | undefined;
   disabled: boolean;
@@ -119,13 +120,14 @@ function ScoreInput({
   onValue: (raw: string) => void;
   onBlur: () => void;
   onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
+  inputClassName?: string;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
 
   return (
     <span className="relative inline-block">
       <input
-        className={`score-input w-16 rounded border px-2 py-1 text-center disabled:bg-muted-bg ${
+        className={`score-input w-16 rounded border px-2 py-1 text-center disabled:bg-muted-bg ${inputClassName} ${
           isMissing ? "border-danger bg-danger-bg" : ""
         }`}
         min={1}
@@ -275,7 +277,7 @@ export function JudgingPage({ lockedJudgeId, showAdminLink = false }: JudgingPag
     if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
     const fields = [
       ...(scoreTableRef.current?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(selector) ?? []),
-    ];
+    ].filter((field) => field.getClientRects().length > 0);
     const index = fields.indexOf(event.currentTarget);
     if (index < 0 || fields.length === 0) return;
     if (event.shiftKey) {
@@ -440,9 +442,9 @@ export function JudgingPage({ lockedJudgeId, showAdminLink = false }: JudgingPag
     data.categories.some((category) => typeof scores[`${selectedId}:${category.id}`] === "number");
 
   return (
-    <div className="relative flex h-dvh flex-col overflow-hidden">
-      <AppHeader showAdminLink={isAdmin} judgeName={isAdmin ? undefined : selectedJudge?.name} className="mb-6 shrink-0" />
-      <main className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-6 pb-3">
+    <div className="relative flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
+      <AppHeader showAdminLink={isAdmin} judgeName={isAdmin ? undefined : selectedJudge?.name} className="mb-3 shrink-0 lg:mb-6" />
+      <main className="flex flex-1 flex-col gap-3 px-4 pb-16 lg:min-h-0 lg:overflow-hidden lg:px-6 lg:pb-3">
 
       {selectedJudge?.message && (
         <section className="rounded border border-[#DF666A] bg-[#DF666A] p-4 text-[#111827] dark:border-danger-border dark:bg-danger-bg dark:text-danger">
@@ -465,7 +467,7 @@ export function JudgingPage({ lockedJudgeId, showAdminLink = false }: JudgingPag
         </section>
       )}
       {isAdmin ? (
-        <section className="flex items-center gap-3">
+        <section className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={() => setOverrideEnabled((on) => !on)}
@@ -492,16 +494,94 @@ export function JudgingPage({ lockedJudgeId, showAdminLink = false }: JudgingPag
       ) : null}
 
       <div
-        className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_calc((100%-1.5rem)/3)] grid-rows-[auto_minmax(0,1fr)] items-start gap-x-6 gap-y-3"
+        className="flex flex-col gap-4 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_calc((100%-1.5rem)/3)] lg:grid-rows-[auto_minmax(0,1fr)] lg:items-start lg:gap-x-6 lg:gap-y-3"
         ref={scoreTableRef}
       >
-      <div>
+      <div className="max-lg:order-1">
         {selectedCompany ? (
-          <h2 className="min-w-0 text-left text-4xl font-bold leading-tight text-muted">{selectedCompany.name}</h2>
+          <h2 className="min-w-0 text-left text-2xl font-bold leading-tight text-muted lg:text-4xl">{selectedCompany.name}</h2>
         ) : null}
       </div>
-      <div />
-      <StyledTable className="h-full min-h-0 min-w-0" tableClassName="table-fixed">
+      <div className="max-lg:hidden" />
+      <section className="flex flex-col gap-3 lg:hidden max-lg:order-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          {saveStatusLabel ? <span className="text-xs text-muted">{saveStatusLabel}</span> : <span />}
+          <span className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setScoringGuideOpen(true)}
+              className="py-1 text-foreground underline"
+            >
+              Scoring Guide
+            </button>
+            <button
+              type="button"
+              disabled={isSubmitting || isLoadingScores || !canUndo || !canEditScores}
+              onClick={undoLastScore}
+              className="py-1 text-foreground underline disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Undo
+            </button>
+          </span>
+        </div>
+        {data.categories.map((category) => {
+          const company = visibleCompanies[0];
+          if (!company) return null;
+          const key = `${company.id}:${category.id}`;
+          const isMissing = missingCellKeys.has(key);
+          return (
+            <div key={category.id} className={`rounded-xl border p-3 ${isMissing ? "border-danger bg-danger-bg" : ""}`}>
+              <div className="flex items-start justify-between gap-3">
+                <span className="inline-flex min-w-0 items-center gap-1 text-sm font-medium">
+                  <span className="min-w-0 break-words">{category.name}</span>
+                  {category.description?.trim() ? (
+                    <Tooltip
+                      title={category.description}
+                      arrow
+                      slotProps={{ tooltip: { sx: { fontSize: 15, lineHeight: 1.4 } } }}
+                    >
+                      <button
+                        type="button"
+                        aria-label={`Full description: ${category.description}`}
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted"
+                      >
+                        <InfoOutlinedIcon sx={{ fontSize: 20 }} />
+                      </button>
+                    </Tooltip>
+                  ) : null}
+                  <span className="shrink-0 text-sm font-medium text-muted">({category.weight}%)</span>
+                </span>
+                <ScoreInput
+                  value={scores[key]}
+                  disabled={isLoadingScores || !canEditScores}
+                  isMissing={isMissing}
+                  inputClassName="!h-12 !w-20 !text-lg"
+                  onValue={(raw) => updateScore(company.id, category.id, raw)}
+                  onBlur={() => {
+                    void flushAutosave();
+                  }}
+                  onKeyDown={(event) => onColumnTab(event, "input.score-input:not(:disabled)")}
+                />
+              </div>
+              <label className="mt-3 block text-xs font-medium text-muted">
+                Notes
+                <textarea
+                  aria-label={`Notes for ${category.name}`}
+                  className="note-input mt-1 block min-h-20 w-full resize-y rounded border px-2 py-2 text-base"
+                  rows={2}
+                  disabled={isLoadingScores || !canEditScores}
+                  value={notes[`${company.id}:${category.id}`] ?? ""}
+                  onChange={(event) => updateNote(company.id, category.id, event.target.value)}
+                  onBlur={() => {
+                    void flushAutosave();
+                  }}
+                />
+              </label>
+            </div>
+          );
+        })}
+      </section>
+      <StyledTable className="h-full min-h-0 min-w-0 max-lg:hidden" tableClassName="table-fixed">
           <colgroup>
             <col className="w-[46%]" />
             <col className="w-[34%]" />
@@ -606,12 +686,12 @@ export function JudgingPage({ lockedJudgeId, showAdminLink = false }: JudgingPag
             ))}
           </tbody>
       </StyledTable>
-      <aside className="flex max-h-full min-w-0 flex-col items-start overflow-visible text-left">
+      <aside className="flex min-w-0 flex-col items-start overflow-visible text-left max-lg:order-2 lg:max-h-full">
         <p className="-mt-[0.22em] flex items-baseline whitespace-nowrap">
-          <span className="text-8xl font-bold leading-none text-muted tabular-nums">
+          <span className="text-5xl font-bold leading-none text-muted tabular-nums lg:text-8xl">
             {formatWeightedTotal(totals[selectedId] ?? 0)}
           </span>
-          <span className="ml-1 text-3xl font-bold text-[#9aa1ab] dark:text-[#7b8290]">/5</span>
+          <span className="ml-1 text-2xl font-bold text-[#9aa1ab] lg:text-3xl dark:text-[#7b8290]">/5</span>
         </p>
         <p className="mt-3 text-sm font-semibold">Weighted Total</p>
         <button
@@ -623,7 +703,7 @@ export function JudgingPage({ lockedJudgeId, showAdminLink = false }: JudgingPag
         >
           Submit Company Scores
         </button>
-        <div className="mt-4 flex w-full items-stretch gap-2">
+        <div className="mt-4 flex w-full items-stretch gap-2 max-lg:overflow-x-auto">
           {data.companies.map((company, index) => {
             const selected = company.id === selectedId;
             const submitted = submittedIds.includes(company.id);
@@ -634,7 +714,7 @@ export function JudgingPage({ lockedJudgeId, showAdminLink = false }: JudgingPag
                 type="button"
                 aria-pressed={selected}
                 onClick={() => setSelectedCompanyId(company.id)}
-                className={`flex min-h-40 min-w-0 flex-1 flex-col items-center justify-start gap-1 rounded-lg px-1.5 py-3 text-center text-xs ${
+                className={`flex min-h-28 min-w-[5.5rem] flex-1 flex-col items-center justify-start gap-1 rounded-lg px-1.5 py-3 text-center text-xs lg:min-h-40 lg:min-w-0 ${
                   selected
                     ? "bg-muted text-white dark:text-[#2c3038]"
                     : "bg-hover text-foreground"
@@ -777,14 +857,14 @@ export function JudgingPage({ lockedJudgeId, showAdminLink = false }: JudgingPag
         : null}
       </main>
       <span
-        className={`group absolute bottom-3 right-6 z-20 inline-flex ${canResetScores ? "" : "cursor-not-allowed"}`}
+        className={`group fixed bottom-3 right-4 z-20 inline-flex lg:absolute lg:right-6 ${canResetScores ? "" : "cursor-not-allowed"}`}
       >
         <button
           type="button"
           aria-label="Reset Scores"
           disabled={!canResetScores}
           onClick={() => setResetCompanyId(selectedId)}
-          className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-foreground disabled:pointer-events-none disabled:opacity-40"
+          className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-foreground disabled:pointer-events-none disabled:opacity-40 lg:h-8 lg:w-8"
         >
           <RestartAltIcon sx={{ fontSize: 18 }} />
           <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded bg-[#111827] px-2 py-1 text-xs font-normal text-white opacity-0 group-hover:opacity-100">
