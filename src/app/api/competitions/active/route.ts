@@ -1,9 +1,14 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { buildCompetitionConfigRevision } from "@/lib/competition-config";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/require-auth";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
+  // Do not prerender this lookup. A prerender that misses the live row gets reused as a 404.
+  await connection();
+
   const authResult = await requireAuth();
   if (authResult.response) {
     return authResult.response;

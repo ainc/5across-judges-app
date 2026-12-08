@@ -23,7 +23,7 @@ function dosStamp(date: Date) {
   };
 }
 
-/** Zip of uncompressed files. CSV text does not need deflate, and Archive Utility opens this. */
+/** Zip of uncompressed files. Names stay ASCII so the UTF-8 flag stays off; Archive Utility misreads that flag and opens the download address instead. */
 export function zipStoredFiles(files: Array<{ name: string; data: Uint8Array }>, modifiedAt = new Date()) {
   const stamp = dosStamp(modifiedAt);
   const parts: Uint8Array[] = [];
@@ -37,7 +37,7 @@ export function zipStoredFiles(files: Array<{ name: string; data: Uint8Array }>,
     const localView = new DataView(local.buffer);
     localView.setUint32(0, 0x04034b50, true);
     localView.setUint16(4, 20, true);
-    localView.setUint16(6, 0x0800, true);
+    localView.setUint16(6, 0, true);
     localView.setUint16(10, stamp.time, true);
     localView.setUint16(12, stamp.date, true);
     localView.setUint32(14, crc, true);
@@ -49,15 +49,18 @@ export function zipStoredFiles(files: Array<{ name: string; data: Uint8Array }>,
     const central = new Uint8Array(46 + name.length);
     const centralView = new DataView(central.buffer);
     centralView.setUint32(0, 0x02014b50, true);
-    centralView.setUint16(4, 20, true);
+    centralView.setUint16(4, 0x0314, true);
     centralView.setUint16(6, 20, true);
-    centralView.setUint16(8, 0x0800, true);
+    centralView.setUint16(8, 0, true);
     centralView.setUint16(12, stamp.time, true);
     centralView.setUint16(14, stamp.date, true);
     centralView.setUint32(16, crc, true);
     centralView.setUint32(20, file.data.length, true);
     centralView.setUint32(24, file.data.length, true);
     centralView.setUint16(28, name.length, true);
+    if (file.name.endsWith("/")) {
+      centralView.setUint32(38, 0o040755 << 16, true);
+    }
     centralView.setUint32(42, offset, true);
     central.set(name, 46);
 

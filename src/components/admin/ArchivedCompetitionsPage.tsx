@@ -9,6 +9,12 @@ import { useAdminDashboard } from "@/hooks/useAdminDashboard";
 import { formatEventDate } from "@/lib/competition-results";
 import { AppHeader } from "./AppHeader";
 
+function attachmentName(response: Response) {
+  const header = response.headers.get("Content-Disposition") ?? "";
+  const match = /filename="([^"]+)"/i.exec(header);
+  return match?.[1] ?? "archived-competitions.zip";
+}
+
 export function ArchivedCompetitionsPage() {
   const {
     data,
@@ -60,7 +66,7 @@ export function ArchivedCompetitionsPage() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "archived-competitions.zip";
+      link.download = attachmentName(response);
       link.click();
       URL.revokeObjectURL(url);
       setSelectedIds([]);
@@ -111,7 +117,7 @@ export function ArchivedCompetitionsPage() {
           {archived.length === 0 ? (
             <p className="text-sm text-muted">No competitions in archive.</p>
           ) : (
-            <p className="text-sm text-muted">Select competitions, then download one CSV for each in a single zip file.</p>
+            <p className="text-sm text-muted">Select competitions to download their information. One downloads as a CSV. More than one is saved as a folder of CSV files in a single zip.</p>
           )}
         </section>
         {archived.map((item) => (

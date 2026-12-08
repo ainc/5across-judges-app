@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { getArchivedCompetitionDetails } from "@/lib/archived-competition-details";
-import { archivedCompetitionsZip } from "@/lib/archived-competition-csv";
+import {
+  archivedCompetitionCsv,
+  archivedCompetitionFileName,
+  archivedCompetitionsZip,
+} from "@/lib/archived-competition-csv";
 import { requireAdmin } from "@/lib/require-auth";
 
 const MAX_EXPORT = 50;
@@ -33,6 +37,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Only archived competitions can be downloaded." }, { status: 400 });
     }
     details.push(competition);
+  }
+
+  if (details.length === 1) {
+    const filename = archivedCompetitionFileName(details[0], new Map());
+    return new NextResponse(archivedCompetitionCsv(details[0]), {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Cache-Control": "no-store",
+      },
+    });
   }
 
   const zip = archivedCompetitionsZip(details);
