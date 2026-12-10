@@ -35,7 +35,7 @@ npm run dev          # http://localhost:3000 → redirects to /login
 | Role | Routes | What they do |
 |------|--------|--------------|
 | **JUDGE** | `/`, `/results` | Score companies for the active competition; view rankings |
-| **ADMIN** | `/`, `/results`, `/admin`, `/admin/archived` | Everything judges can do, plus pick any judge’s score sheet, edit config, message judges, snapshot/archive rounds, and end the round |
+| **ADMIN** | `/`, `/results`, `/admin`, `/admin/archived` | Everything judges can do, plus pick any judge’s score sheet, edit config, message judges, snapshot/archive rounds, end the round, and download archived scores as CSV |
 
 Judges will be signed in by Awesome Inc prior to the event. Admins run the competition from `/admin`. The header links are Scoring, Current Results, and (for admins) Admin Dashboard, plus dark mode and sign out.
 
@@ -85,6 +85,7 @@ src/
     scoring.ts              # Weights, half-point checks, rounding
     judging-format.ts       # Score and timestamp display
     competition-results.ts  # Rankings from published scores
+    archived-competition-csv.ts # Archived score CSV and zip download
     competition-snapshot.ts # Archive / copy competitions
     start-competition.ts    # New active round (default judges + companies)
     admin-api.ts            # Browser helpers for admin fetches
@@ -135,11 +136,37 @@ From `/admin` (via `useAdminDashboard` → `PUT /api/admin/competition`):
 | End and start new | `POST /api/admin/competition/end` | Ending always archives the current round (`resultsSummary`, `isActive: false`) and immediately starts the next active round. Same name, date + 7 days, copied categories and `judgeMessage`. Judges and companies are replaced with the defaults: **Judge A** / `judge1`, **Judge B** / `judge2`, **Judge C** / `judge3`, and **Company A**–**Company E** |
 | Start when none is live | `POST /api/admin/competition/next` | Same default judges and companies, only if nothing is active. Copies categories from the latest archive when there is one |
 | List / view archived | `GET /api/admin/competitions/archived` (+ `/[id]`) | Past rounds. UI is `/admin/archived` |
+| Download archived scores | `POST /api/admin/competitions/archived/export` | CSV for one selected competition, or a zip of CSVs for several. See [CSV download](#csv-download-archived-scores) |
 | Create archived | `POST /api/admin/competitions/archived` | New inactive competition (prompted from the archive page; categories copied from a template) |
 | Make archived live | `POST .../archived/[id]` | Swaps which competition is active |
 | Delete archived | `DELETE .../archived/[id]` | Cannot delete the active competition |
 
 Historical rankings are recomputed from **published** scores, not from a frozen number alone. `resultsSummary` is a text snapshot stored when results are copied or a round is ended.
+
+### CSV download (archived scores)
+
+On `/admin/archived`, check one or more archived competitions and choose **Download Selected**. The active round is not in this list and cannot be downloaded.
+
+| Selection | File |
+|-----------|------|
+| One competition | One CSV, named from the competition name and event date (`5-Across-Finals-12-16-2026.csv`) |
+| Two or more (up to 50) | `archived-competitions.zip`, with one CSV per competition inside an `archived-competitions/` folder |
+
+If two selected competitions would get the same file name, the second is saved as `…-2.csv`, then `…-3.csv`. The file is UTF-8 with a BOM so Excel opens the columns correctly. Rows use Windows line endings.
+
+Each CSV has one row per **judge × company × category**. Judges are ordered by name. Companies follow pitch order (the order they were added). Categories follow the order they were created. A judge who never submitted a company still gets rows for that company; the score cell is blank. Only **published** scores are filled in. Drafts are left blank. Notes, presenters, and the overall ranking are not columns. A weighted total is `score × weight / 100`, summed across that judge’s categories for the company.
+
+| Column | What it contains |
+|--------|------------------|
+| `competition` | Competition name |
+| `date` | Event date, shown the same way as on the archive page (for example `12/16/2026`) |
+| `judge` | Judge display name, not the login username |
+| `pitch` | Pitch number, starting at 1, in the order companies were added |
+| `company` | Company name |
+| `category` | Category name |
+| `description` | Category description |
+| `weight` | That category’s weight, as a percent. Weights for one competition total 100 |
+| `score` | That judge’s published score for this company and category, from 1 to 5 in half-point steps, written with two decimals (`4.50`). Blank when this judge has no published score for the cell |
 
 ---
 
@@ -210,6 +237,7 @@ Schema: `prisma/schema.prisma`. Deleting a competition cascades to its judges, c
 | POST | `/api/admin/competition/next` | Admin | Start a round when none is active |
 | GET/POST | `/api/admin/competitions/archived` | Admin | List / create inactive |
 | GET/POST/DELETE | `/api/admin/competitions/archived/:id` | Admin | Details / make live / delete |
+| POST | `/api/admin/competitions/archived/export` | Admin | Download selected archived competitions as CSV or zip. Body: `{ "ids": ["…"] }`. At least one id, at most 50. One id returns `text/csv`; more than one returns `archived-competitions.zip` |
 | PUT | `/api/admin/judges/:id/message` | Admin | Set or clear a per-judge message |
 | GET | `/api/admin/previous-judges` | Admin | Past judges available to add |
 | DELETE | `/api/admin/previous-judges/:id` | Admin | Remove a previous judge (fails if that username is still on the active round) |
