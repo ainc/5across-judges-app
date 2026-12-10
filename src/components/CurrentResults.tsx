@@ -58,7 +58,7 @@ export function CurrentResults({
   }
 
   const tableToggle = judgeId ? (
-    <div className="inline-flex shrink-0 overflow-hidden rounded border border-border text-sm" role="group" aria-label="Table">
+    <div className="flex w-full shrink-0 overflow-hidden rounded border border-border text-sm lg:inline-flex lg:w-auto" role="group" aria-label="Table">
       {TABLE_OPTIONS.map((option) => {
         const selected = tableView === option.value;
         return (
@@ -67,7 +67,7 @@ export function CurrentResults({
             type="button"
             aria-pressed={selected}
             onClick={() => setTableView(option.value)}
-            className={`px-3 py-1 ${option.value === "cumulative" ? "border-l border-border" : ""} ${selected ? "bg-gray-900 text-white" : "bg-surface text-foreground"}`}
+            className={`flex-1 px-3 py-2 lg:flex-none lg:py-1 ${option.value === "cumulative" ? "border-l border-border" : ""} ${selected ? "bg-gray-900 text-white" : "bg-surface text-foreground"}`}
           >
             {option.label}
           </button>
@@ -98,9 +98,9 @@ export function CurrentResults({
         </label>
       </div>
       */}
-      <div className="flex items-end gap-4">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
         {leader ? (
-          <aside className="flex w-80 shrink-0 flex-col justify-between self-stretch rounded-lg bg-[#e5e7eb] px-4 py-3 text-[#111827]">
+          <aside className="flex w-full shrink-0 flex-col justify-between gap-4 self-stretch rounded-lg bg-[#e5e7eb] px-4 py-3 text-[#111827] lg:w-80 lg:gap-0">
             <div>
               <p className="text-sm">Highest Score</p>
               <p className="break-words text-2xl font-bold leading-tight">{leader.companyName}</p>
@@ -119,7 +119,7 @@ export function CurrentResults({
             onSelectCompany={selectCompany}
           />
         </div>
-        {tableToggle}
+        {tableToggle ? <div className="lg:self-end">{tableToggle}</div> : null}
       </div>
       {/*
       {graphicView === "circles" ? (

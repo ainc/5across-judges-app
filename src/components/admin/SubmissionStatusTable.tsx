@@ -114,7 +114,7 @@ export function SubmissionStatusTable({
           </tbody>
         </table>
       </div>
-      <div className="mt-3 flex items-center justify-between gap-3">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <div>{footer}</div>
         <div className="flex gap-3 text-xs text-[#111827]">
           <span className="inline-flex items-center gap-1.5">

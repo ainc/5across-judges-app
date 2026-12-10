@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { archivedCompetitionMatchesActive } from "@/lib/competition-snapshot";
 import { ensureJudgeLogins, JudgeLoginError } from "@/lib/judge-logins";
-import { buildRankings, countPublishedJudges, scoresFromFinalJudges, winnerFromRankings } from "@/lib/competition-results";
+import { getArchivedCompetitionDetails } from "@/lib/archived-competition-details";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-auth";
 
@@ -17,61 +17,12 @@ export async function GET(_request: Request, context: RouteContext) {
 
   const { id } = await context.params;
 
-  const competition = await prisma.competition.findUnique({
-    where: { id },
-    include: {
-      companies: { orderBy: { createdAt: "asc" } },
-      judges: { orderBy: { name: "asc" } },
-      categories: { orderBy: { createdAt: "asc" } },
-      sessions: true,
-      scores: {
-        include: { category: true, judge: true },
-      },
-    },
-  });
-
-  if (!competition) {
+  const details = await getArchivedCompetitionDetails(id);
+  if (!details) {
     return NextResponse.json({ error: "Competition not found." }, { status: 404 });
   }
 
-  const finalScores = scoresFromFinalJudges(competition.scores);
-  const rankings = buildRankings(
-    competition.companies,
-    competition.judges,
-    competition.categories,
-    finalScores,
-  );
-
-  return NextResponse.json({
-    competition: {
-      id: competition.id,
-      name: competition.name,
-      eventDate: competition.eventDate,
-      isActive: competition.isActive,
-      judgeMessage: competition.judgeMessage,
-      resultsSummary: competition.resultsSummary,
-    },
-    judges: competition.judges.map((judge) => ({
-      name: judge.name,
-      username: judge.username,
-    })),
-    companies: competition.companies.map((company) => ({
-      name: company.name,
-      presenter: company.presenter,
-    })),
-    categories: competition.categories.map((category) => ({
-      name: category.name,
-      weight: category.weight,
-    })),
-    winner: winnerFromRankings(rankings),
-    finalSubmissionCount: countPublishedJudges(competition.scores),
-    rankings: rankings.map(({ rank, companyName, finalScore, judgeCount }) => ({
-      rank,
-      companyName,
-      finalScore,
-      judgeCount,
-    })),
-  });
+  return NextResponse.json(details);
 }
 
 export async function DELETE(_request: Request, context: RouteContext) {

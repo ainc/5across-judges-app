@@ -1,11 +1,14 @@
 import { Prisma } from "@prisma/client";
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { parseEventDate } from "@/lib/competition-results";
 import { JudgeLoginError, sortJudgesByUsername, syncCompetitionJudges } from "@/lib/judge-logins";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-auth";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
+  await connection();
   const authResult = await requireAdmin();
   if (authResult.response) {
     return authResult.response;

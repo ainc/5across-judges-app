@@ -31,7 +31,7 @@ export function AppNav({ showAdminLink = false, judgeName }: AppNavProps) {
   const links = pages.filter((page) => !page.admin || showAdminLink);
 
   return (
-    <nav className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-6 gap-y-1">
+    <nav className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-3 gap-y-1 lg:gap-x-6">
       {judgeName ? <span className="text-sm font-bold">{judgeName}</span> : null}
       <DarkModeButton />
       {links.map((page) => {
@@ -41,7 +41,7 @@ export function AppNav({ showAdminLink = false, judgeName }: AppNavProps) {
             key={page.href}
             href={page.href}
             aria-current={active ? "page" : undefined}
-            className="page-header origin-center text-right leading-tight transition-transform duration-150 hover:scale-110"
+            className="page-header origin-center py-1 text-right leading-tight transition-transform duration-150 hover:scale-110"
             style={{ fontWeight: active ? 700 : 400, fontSize: "0.8125rem" }}
           >
             {page.label}
@@ -51,7 +51,7 @@ export function AppNav({ showAdminLink = false, judgeName }: AppNavProps) {
       <button
         type="button"
         onClick={() => setConfirmOpen(true)}
-        className="page-header origin-center text-right leading-tight transition-transform duration-150 hover:scale-110"
+        className="page-header origin-center py-1 text-right leading-tight transition-transform duration-150 hover:scale-110"
         style={{ fontWeight: 400, fontSize: "0.8125rem" }}
       >
         Sign Out

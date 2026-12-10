@@ -127,6 +127,32 @@ html.dark .brand-logo-dark {
   width: 100%;
 }
 
+@media (max-width: 1023px) {
+  .company-results-table {
+    width: max(100%, 40rem);
+  }
+}
+
+.podium-bar-clip {
+  min-width: max-content;
+}
+
+.podium-bar {
+  white-space: nowrap;
+}
+
+@media (max-width: 1023px) {
+  .podium-bar-clip {
+    min-width: 0;
+    height: auto !important;
+    min-height: 2.75rem;
+  }
+
+  .podium-bar {
+    white-space: normal;
+  }
+}
+
 .results-header-fill {
   background-color: var(--results-header);
 }

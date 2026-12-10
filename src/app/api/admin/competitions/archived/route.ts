@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { DEFAULT_COMPANIES, DEFAULT_JUDGES } from "@/lib/competition-config";
 import {
   buildRankings,
@@ -10,7 +10,10 @@ import {
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/require-auth";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
+  await connection();
   const authResult = await requireAdmin();
   if (authResult.response) {
     return authResult.response;
